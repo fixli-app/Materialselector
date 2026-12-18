@@ -15,7 +15,14 @@ const Index = () => {
     });
   };
 
-  return <SmartSelector onCompare={toggleCompare} compareList={compareList} />;
+  return (
+    <>
+      <SmartSelector onCompare={toggleCompare} compareList={compareList} />
+      <p className="px-4 pb-2 text-[5px] text-muted-foreground/50 sm:px-6">
+        Webbdesign: Haris Hasanbegovic, Höganäs
+      </p>
+    </>
+  );
 };
 
 export default Index;
