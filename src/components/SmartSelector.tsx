@@ -939,7 +939,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
               <div className="mb-8">
                 <h2 className="mb-1 text-xl font-bold text-foreground">Fine-tune Requirements</h2>
                 <p className="text-sm text-muted-foreground">
-                  Activate and weight the magnetic and mechanical properties most important for your SMC application.
+                  Select the properties most important for your application and adjust their importance.
                 </p>
                 {selectedApplication && (
                   <div className="mt-3 space-y-2">
