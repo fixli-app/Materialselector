@@ -1153,12 +1153,6 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
                           <span className="w-7 text-right text-[10px] font-medium text-muted-foreground">
                             {w.value}
                           </span>
-                          <button
-                            onClick={() => toggleProperty(w.key)}
-                            className="text-muted-foreground hover:text-destructive"
-                          >
-                            <X className="h-3 w-3" />
-                          </button>
                         </div>
                       ))}
                     </div>

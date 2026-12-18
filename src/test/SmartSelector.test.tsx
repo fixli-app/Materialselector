@@ -337,6 +337,23 @@ describe("application-specific frequency losses", () => {
     expect(manual10k.parentElement?.querySelector('[role="slider"]')?.getAttribute("aria-valuenow")).toBe("50");
   });
 
+  it("only allows active filters to be changed via Edit on the results page", () => {
+    renderSelector();
+    fireEvent.click(screen.getByRole("button", { name: "Skip, fine-tune properties yourself" }));
+    fireEvent.click(screen.getByRole("button", { name: /Activate all magnetic properties/ }));
+    fireEvent.click(screen.getByRole("button", { name: "Simple geometry" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Show \d+ materials/ }));
+
+    const filters = screen.getByText("Active Filters").parentElement!.parentElement!;
+    expect(within(filters).getAllByRole("button")).toHaveLength(1);
+    fireEvent.click(within(filters).getByRole("button", { name: "Edit" }));
+    expect(screen.getByRole("heading", { name: "Fine-tune Requirements" })).toBeTruthy();
+    const permeability = screen.getByRole("button", { name: /^μmax/ });
+    expect(permeability.parentElement?.querySelector('[role="slider"]')).toBeTruthy();
+    fireEvent.click(permeability);
+    expect(permeability.parentElement?.querySelector('[role="slider"]')).toBeNull();
+  });
+
   it("ignores removed passive core losses in restored filters and charts", () => {
     sessionStorage.setItem("hoganas-selector-state", JSON.stringify({
       applicationId: "transformers",
