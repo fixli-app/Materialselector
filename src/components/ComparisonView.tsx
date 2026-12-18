@@ -17,6 +17,7 @@ interface ComparisonViewProps {
   materials: Material[];
   onRemove: (id: string) => void;
   context: ComparisonContext;
+  returnTo: string;
 }
 
 const colors = chartSeriesColors;
@@ -85,7 +86,7 @@ const SeriesInfoButton = ({ materials }: { materials: Material[] }) => {
   );
 };
 
-const ComparisonView = ({ materials, onRemove, context }: ComparisonViewProps) => {
+const ComparisonView = ({ materials, onRemove, context, returnTo }: ComparisonViewProps) => {
   const { applicationId } = context;
   const [dataSheetModal, setDataSheetModal] = useState<{ url: string; title: string } | null>(null);
   const allIron = materials.length > 0 && materials.every((material) => material.brand === "Iron");
@@ -110,10 +111,10 @@ const ComparisonView = ({ materials, onRemove, context }: ComparisonViewProps) =
             Add materials from the Material Selector to compare them side by side. You can compare up to 5 materials.
           </p>
           <Link
-            to="/selector"
+            to={returnTo}
             className="inline-flex items-center gap-2 rounded-lg bg-primary px-5 py-2.5 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
-            Go to Material Selector
+            Back to Material Selector
           </Link>
         </div>
       </div>

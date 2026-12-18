@@ -1,11 +1,12 @@
 import { fireEvent, render as testingLibraryRender, screen, within } from "@testing-library/react";
 import type { ReactElement } from "react";
-import { MemoryRouter } from "react-router-dom";
+import { MemoryRouter, Route, Routes } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SmartSelector from "@/components/SmartSelector";
 import MaterialCard from "@/components/MaterialCard";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import Compare from "@/pages/Compare";
+import Index from "@/pages/Index";
 import { getPropertyDisplayValue, getScoreProperty, materials, selectSinteredIronVariant } from "@/data/materials";
 import { loadComparedMaterials, saveComparedMaterials } from "@/lib/materialStorage";
 
@@ -79,7 +80,51 @@ describe("application-specific frequency losses", () => {
     const heading = screen.getByRole("heading", { name: "Fine-tune Requirements" });
     expect(heading.closest(".mx-auto.max-w-7xl")?.className).toContain("pb-28");
     expect(screen.getByRole("button", { name: /^Show \d+ materials/ })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "4 Compare" })).toBeTruthy();
     expect(screen.getByRole("button", { name: "Compare" })).toBeTruthy();
+  });
+
+  it.each([false, true])("returns from comparison to the selected results with materials present: %s", (withMaterials) => {
+    if (withMaterials) {
+      saveComparedMaterials(materials.filter((material) => ["somaloy-700-7p-75", "somaloy-130i-5p"].includes(material.id)));
+    }
+    render(
+      <MemoryRouter initialEntries={["/selector?step=application"]}>
+        <Routes>
+          <Route path="/selector" element={<Index />} />
+          <Route path="/compare" element={<Compare />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Skip, fine-tune properties yourself" }));
+    fireEvent.click(screen.getByRole("button", { name: "Complex geometry" }));
+    fireEvent.click(screen.getByRole("button", { name: /^Show \d+ materials/ }));
+    fireEvent.click(screen.getByRole("button", { name: "4 Compare" }));
+    const navigation = screen.getByRole("navigation", { name: "Selector steps" });
+    expect(within(navigation).getByRole("button", { name: "4 Compare" }).getAttribute("aria-current")).toBe("step");
+    fireEvent.click(within(navigation).getByRole("button", { name: "3 Results" }));
+    expect(screen.getByText("Geometry").nextElementSibling?.textContent).toBe("Complex");
+    expect(screen.getByRole("button", { name: "Requirements" })).toBeTruthy();
+  });
+
+  it("navigates from comparison to requirements and still requires geometry for results", () => {
+    render(
+      <MemoryRouter initialEntries={["/selector?step=application"]}>
+        <Routes>
+          <Route path="/selector" element={<Index />} />
+          <Route path="/compare" element={<Compare />} />
+        </Routes>
+      </MemoryRouter>,
+    );
+    fireEvent.click(screen.getByRole("button", { name: "4 Compare" }));
+    const applicationStep = within(screen.getByRole("navigation", { name: "Selector steps" })).getByRole("button", { name: "1 Application" });
+    expect(applicationStep.firstElementChild?.className).toContain("border-primary/30");
+    fireEvent.click(screen.getByRole("button", { name: "3 Results" }));
+    expect(screen.getByRole("heading", { name: "Fine-tune Requirements" })).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Simple geometry" }).getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(screen.getByRole("button", { name: "4 Compare" }));
+    fireEvent.click(screen.getByRole("button", { name: "Application" }));
+    expect(screen.getByRole("heading", { name: "Select Application" })).toBeTruthy();
   });
 
   it("shows geometry guidance without changing the selected geometry", () => {

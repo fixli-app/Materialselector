@@ -3,7 +3,6 @@ import { Toaster as Sonner } from "@/components/ui/sonner";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
-import Header from "./components/Header";
 import Index from "./pages/Index";
 import Compare from "./pages/Compare";
 import NotFound from "./pages/NotFound";
@@ -19,7 +18,6 @@ const App = () => (
       <BrowserRouter>
         <ScrollToTop />
         <div className="min-h-screen bg-background flex flex-col">
-          <Header />
           <main className="flex-1">
             <Routes>
               <Route path="/" element={<Navigate to="/selector" replace />} />

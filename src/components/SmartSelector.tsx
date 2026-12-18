@@ -26,6 +26,7 @@ import ContactCallout from "./ContactCallout";
 import PdfModal from "./PdfModal";
 import RadarChart from "./RadarChart";
 import { RotateCcw, ChevronRight, ArrowLeft, X, Check, Info } from "lucide-react";
+import SelectorSteps, { selectorSteps, type SelectorStep } from "./SelectorSteps";
 import simpleGeometryImage from "@/assets/simple-geometry.png";
 import complexGeometryImage from "@/assets/complex-geometry.png";
 import AnimatedSection, { StaggerContainer, StaggerItem } from "./AnimatedSection";
@@ -186,7 +187,7 @@ const GeometryOption = ({ value, label, image, selected, onSelect }: {
   );
 };
 
-type Step = "application" | "properties" | "results";
+type Step = SelectorStep;
 
 // Persist the wizard state so navigating to Compare and back (or using the
 // browser Back button) never forces the user to start over.
@@ -208,6 +209,7 @@ interface PersistedSelectorState {
   step: Step;
   hasUserFineTuned?: boolean;
   ironAtmospheres?: Record<string, SinteringAtmosphere>;
+  geometryType?: "simple" | "complex" | null;
 }
 
 const isRecord = (value: unknown): value is Record<string, unknown> =>
@@ -263,6 +265,7 @@ const loadPersistedState = (): PersistedSelectorState | null => {
       step,
       hasUserFineTuned: parsed.hasUserFineTuned === true,
       ironAtmospheres,
+      geometryType: parsed.geometryType === "simple" || parsed.geometryType === "complex" ? parsed.geometryType : null,
     };
   } catch {
     return null;
@@ -283,7 +286,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
   const [dataSheetModal, setDataSheetModal] = useState<{ url: string; title: string } | null>(null);
   const [selectedDensityByFamily, setSelectedDensityByFamily] = useState<Record<string, string>>({});
   const [ironAtmospheres, setIronAtmospheres] = useState<Record<string, SinteringAtmosphere>>(persisted?.ironAtmospheres ?? {});
-  const [geometryType, setGeometryType] = useState<"simple" | "complex" | null>(null);
+  const [geometryType, setGeometryType] = useState<"simple" | "complex" | null>(persisted?.geometryType ?? null);
   const [geometryAttempted, setGeometryAttempted] = useState(false);
   const geometrySectionRef = useRef<HTMLElement | null>(null);
   const [densityChartFamilyId, setDensityChartFamilyId] = useState(() => somaloyMaterialFamilies[0]?.id ?? "");
@@ -303,12 +306,15 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
           step: currentStep,
           hasUserFineTuned,
           ironAtmospheres,
+          geometryType,
         } satisfies PersistedSelectorState),
       );
     } catch {
       /* ignore */
     }
-  }, [selectedApplication, weights, currentStep, hasUserFineTuned, ironAtmospheres]);
+  }, [selectedApplication, weights, currentStep, hasUserFineTuned, ironAtmospheres, geometryType]);
+
+  const openCompare = () => navigate("/compare", { state: { returnTo: `/selector?step=${currentStep}` } });
 
   // Sync the wizard step with the URL so the browser Back/Forward buttons
   // move between steps instead of leaving the page and losing state.
@@ -376,11 +382,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
     }
   }, [selectedApplication]);
 
-  const steps: { id: Step; label: string; num: number }[] = [
-    { id: "application", label: "Application", num: 1 },
-    { id: "properties", label: "Requirements", num: 2 },
-    { id: "results", label: "Results", num: 3 },
-  ];
+  const steps = selectorSteps;
 
   const stepIndex = steps.findIndex((s) => s.id === currentStep);
 
@@ -681,37 +683,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
       >
         {/* Step indicator */}
         <div className="mb-12">
-          <div className="mx-auto flex w-full max-w-xl items-center">
-              {steps.map((step, i) => (
-                <div key={step.id} className="flex flex-1 items-center">
-                  <button onClick={() => goToStep(step.id)} className="flex flex-col items-center gap-2">
-                    <div
-                      className={`flex h-11 w-11 items-center justify-center rounded-xl border text-sm font-bold transition-all duration-300 ${
-                        currentStep === step.id
-                          ? `hoganas-gradient-warm text-primary-foreground shadow-lg shadow-primary/20 ${step.id === "application" ? "border-transparent" : "border-primary/40"}`
-                          : i < stepIndex
-                            ? `${step.id === "application" ? "border-transparent" : "border-primary/30"} bg-accent/15 text-primary`
-                            : `${step.id === "application" ? "border-transparent" : "border-primary/30"} bg-muted text-muted-foreground`
-                      }`}
-                    >
-                      {i < stepIndex ? <Check className="h-4 w-4" /> : step.num}
-                    </div>
-                    <span
-                      className={`text-[11px] font-semibold ${
-                        currentStep === step.id ? "text-foreground" : "text-muted-foreground"
-                      }`}
-                    >
-                      {step.label}
-                    </span>
-                  </button>
-                  {i < steps.length - 1 && (
-                    <div
-                      className={`mx-3 mb-5 h-0.5 flex-1 rounded-full transition-colors ${i < stepIndex ? "bg-accent/30" : "bg-border"}`}
-                    />
-                  )}
-                </div>
-              ))}
-          </div>
+          <SelectorSteps currentStep={currentStep} onSelect={(step) => step === "compare" ? openCompare() : goToStep(step)} />
 
             {hasActiveFilters && currentStep !== "application" && (
               <div className="mt-5 flex items-center justify-center">
@@ -857,7 +829,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
             </div>
 
             <div className="grid items-start gap-8 xl:grid-cols-[372px_minmax(0,1fr)]">
-              <aside className="space-y-4 xl:sticky xl:top-20">
+              <aside className="space-y-4 xl:sticky xl:top-4">
                 {densityChartFamily && (
                   <div className="rounded-xl border border-border bg-card p-4">
                     <p className="mb-3 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1119,7 +1091,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
               </StaggerContainer>
 
               {/* Sidebar */}
-              <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+              <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
                 {hasScoringFilters && (
                   <div className="rounded-xl border border-border bg-card p-4">
                     <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1204,7 +1176,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
             )}
             <div className="grid gap-8 lg:grid-cols-[372px_1fr]">
               {/* Sidebar filters */}
-              <div className="space-y-4 lg:sticky lg:top-20 lg:self-start">
+              <div className="space-y-4 lg:sticky lg:top-4 lg:self-start">
                 {selectedApplication && (
                   <div className="rounded-xl border border-border bg-card p-4">
                     <p className="mb-2 text-[11px] font-semibold uppercase tracking-wider text-muted-foreground">
@@ -1422,7 +1394,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
 
               {compareList.length >= 2 ? (
                 <button
-                  onClick={() => navigate("/compare")}
+                  onClick={openCompare}
                   className="flex shrink-0 items-center gap-1.5 rounded-xl bg-primary px-4 py-2 text-xs font-semibold text-primary-foreground shadow-md transition-colors hover:bg-primary/90 sm:px-5 sm:text-sm"
                 >
                   Compare
