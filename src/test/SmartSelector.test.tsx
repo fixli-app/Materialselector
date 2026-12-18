@@ -65,6 +65,42 @@ describe("application-specific frequency losses", () => {
     expect(screen.getByRole("button", { name: "Compare" })).toBeTruthy();
   });
 
+  it("shows geometry guidance without changing the selected geometry", () => {
+    renderSelector();
+    fireEvent.click(screen.getByRole("button", { name: "Skip, fine-tune properties yourself" }));
+    const simple = screen.getByRole("button", { name: "Simple geometry" });
+    const complex = screen.getByRole("button", { name: "Complex geometry" });
+    const simpleInfo = screen.getByRole("button", { name: "Information about simple geometry" });
+    fireEvent.click(simpleInfo);
+
+    const simpleGuide = screen.getByRole("region", { name: "Simple geometry guidance" });
+    expect(simpleGuide.textContent).toContain("without thin walls");
+    expect(simpleGuide.textContent).toContain("0.3%");
+    expect(simpleGuide.textContent).toContain("Above 10 mm");
+    expect(simpleGuide.textContent).not.toContain("40 mm");
+    expect(within(simpleGuide).getByRole("link", { name: "Read the FAQ (PDF)" }).getAttribute("href")).toBe(
+      "https://www.hoganas.com/api/Brochure/?pdf=/globalassets/downloads/libary/somaloy_7p-faq_3796hog.pdf&mode=brochure&title=FAQ#page=5",
+    );
+    expect(simple.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.keyDown(simpleInfo, { key: "Escape" });
+    expect(screen.queryByRole("region", { name: "Simple geometry guidance" })).toBeNull();
+
+    fireEvent.click(screen.getByRole("button", { name: "Information about complex geometry" }));
+    const complexGuide = screen.getByRole("region", { name: "Complex geometry guidance" });
+    expect(complexGuide.textContent).toContain("40 mm");
+    expect(complexGuide.textContent).toContain("thin walls or complex features");
+    expect(complexGuide.textContent).toContain("0.3–0.5%");
+    expect(complexGuide.textContent).toContain("2 mm");
+    expect(complexGuide.textContent).toContain("5:1");
+    expect(within(complexGuide).getByRole("link", { name: "Read the FAQ (PDF)" }).getAttribute("href")).toContain("#page=5");
+    expect(complex.getAttribute("aria-pressed")).toBe("false");
+    fireEvent.click(complex);
+    expect(complex.getAttribute("aria-pressed")).toBe("true");
+    fireEvent.click(simple);
+    expect(simple.getAttribute("aria-pressed")).toBe("true");
+    expect(complex.getAttribute("aria-pressed")).toBe("false");
+  });
+
   it("defaults passive μin to the minimum without substituting μmax data", () => {
     renderSelector();
     fireEvent.click(screen.getByRole("button", { name: /^Passive Components/ }));

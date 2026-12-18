@@ -78,6 +78,106 @@ interface SmartSelectorProps {
   compareList: Material[];
 }
 
+const geometryFaqUrl = "https://www.hoganas.com/api/Brochure/?pdf=/globalassets/downloads/libary/somaloy_7p-faq_3796hog.pdf&mode=brochure&title=FAQ#page=5";
+
+const GeometryOption = ({ value, label, image, selected, onSelect }: {
+  value: "simple" | "complex";
+  label: string;
+  image: string;
+  selected: boolean;
+  onSelect: () => void;
+}) => {
+  const [hovered, setHovered] = useState(false);
+  const [pinned, setPinned] = useState(false);
+  const open = hovered || pinned;
+  const guidanceId = `geometry-guidance-${value}`;
+
+  return (
+    <div
+      className={`relative ${open ? "z-20" : ""}`}
+      onPointerEnter={(event) => {
+        if (event.pointerType === "mouse") setHovered(true);
+      }}
+      onPointerLeave={() => setHovered(false)}
+      onBlur={(event) => {
+        if (!event.currentTarget.contains(event.relatedTarget)) setPinned(false);
+      }}
+      onKeyDown={(event) => {
+        if (event.key === "Escape") {
+          setHovered(false);
+          setPinned(false);
+        }
+      }}
+    >
+      <button
+        type="button"
+        aria-pressed={selected}
+        onClick={() => {
+          setHovered(false);
+          setPinned(false);
+          onSelect();
+        }}
+        className={`group relative w-full overflow-hidden rounded-2xl border-2 text-center transition-all duration-300 ${
+          selected
+            ? "border-primary bg-primary/5 shadow-[0_10px_30px_-18px_hsl(var(--primary)/0.75)]"
+            : "border-border/80 bg-background hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
+        }`}
+      >
+        {selected && (
+          <div className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
+            <Check className="h-4 w-4" />
+          </div>
+        )}
+        <div className="flex aspect-[16/10] items-center justify-center bg-gradient-to-b from-white to-slate-50 p-4 sm:p-5">
+          <img
+            src={image}
+            alt=""
+            className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
+          />
+        </div>
+        <div className="border-t border-border/70 px-3 py-3.5">
+          <span className={`text-sm font-bold tracking-normal ${selected ? "text-primary" : "text-foreground"}`}>
+            {label}
+          </span>
+        </div>
+      </button>
+      <button
+        type="button"
+        aria-label={`Information about ${label.toLowerCase()}`}
+        aria-expanded={open}
+        aria-controls={open ? guidanceId : undefined}
+        onClick={() => {
+          setHovered(false);
+          setPinned((previous) => !previous);
+        }}
+        className="absolute left-3 top-3 z-10 flex h-8 w-8 items-center justify-center rounded-full bg-background/90 text-muted-foreground shadow-sm transition-colors hover:bg-primary hover:text-primary-foreground focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary [@media(hover:hover)_and_(pointer:fine)]:pointer-events-none [@media(hover:hover)_and_(pointer:fine)]:opacity-0 [@media(hover:hover)_and_(pointer:fine)]:focus-visible:opacity-100"
+      >
+        <Info className="h-4 w-4" />
+      </button>
+      {open && (
+        <div
+          id={guidanceId}
+          role="region"
+          aria-label={`${label} guidance`}
+          className="pointer-events-none absolute inset-[2px] z-[1] flex flex-col overflow-hidden rounded-[14px] bg-gradient-to-b from-white to-slate-50 p-2 pt-10 text-left sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:pt-5"
+        >
+          <p className="hidden text-sm font-bold text-foreground sm:block sm:pl-9 [@media(hover:hover)_and_(pointer:fine)]:pl-0">{label}</p>
+          <p className="text-[10px] leading-tight text-muted-foreground sm:mt-2 sm:text-xs sm:leading-relaxed">
+            {value === "simple" ? (
+              <>Low parts without thin walls, typically using 0.3% lubricant.<span className="hidden sm:inline"> Above 10 mm, additional lubricant may be needed; check its effect on density.</span></>
+            ) : (
+              <>Over 40 mm, thin walls or complex features; 0.3–0.5% lubricant.<span className="hidden sm:inline"> Above 40 mm, draft angles can help with ejection. Thin walls should be at least 2 mm thick, with a height-to-thickness ratio no greater than 5:1.</span></>
+            )}
+          </p>
+          <a href={geometryFaqUrl} target="_blank" rel="noopener noreferrer" className="pointer-events-auto mt-auto pt-1 text-[9px] font-semibold text-primary hover:underline sm:pt-2 sm:text-xs">
+            Read the FAQ (PDF)
+          </a>
+        </div>
+      )}
+    </div>
+  );
+};
+
 type Step = "application" | "properties" | "results";
 
 // Persist the wizard state so navigating to Compare and back (or using the
@@ -885,38 +985,17 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
                   ["simple", "Simple geometry", simpleGeometryImage],
                   ["complex", "Complex geometry", complexGeometryImage],
                 ] as const).map(([value, label, image]) => (
-                  <button
+                  <GeometryOption
                     key={value}
-                    type="button"
-                    aria-pressed={geometryType === value}
-                    onClick={() => {
+                    value={value}
+                    label={label}
+                    image={image}
+                    selected={geometryType === value}
+                    onSelect={() => {
                       setGeometryType(value);
                       setGeometryAttempted(false);
                     }}
-                    className={`group relative overflow-hidden rounded-2xl border-2 text-center transition-all duration-300 ${
-                      geometryType === value
-                        ? "border-primary bg-primary/5 shadow-[0_10px_30px_-18px_hsl(var(--primary)/0.75)]"
-                        : "border-border/80 bg-background hover:-translate-y-1 hover:border-primary/50 hover:shadow-lg"
-                    }`}
-                  >
-                    {geometryType === value && (
-                      <div className="absolute right-3 top-3 z-10 flex h-7 w-7 items-center justify-center rounded-full bg-primary text-primary-foreground shadow-md">
-                        <Check className="h-4 w-4" />
-                      </div>
-                    )}
-                    <div className="flex aspect-[16/10] items-center justify-center bg-gradient-to-b from-white to-slate-50 p-4 sm:p-5">
-                      <img
-                        src={image}
-                        alt=""
-                        className="h-full w-full object-contain transition-transform duration-300 group-hover:scale-[1.03]"
-                      />
-                    </div>
-                    <div className="border-t border-border/70 px-3 py-3.5">
-                      <span className={`text-sm font-bold tracking-normal ${geometryType === value ? "text-primary" : "text-foreground"}`}>
-                        {label}
-                      </span>
-                    </div>
-                  </button>
+                  />
                 ))}
               </div>
               {geometryAttempted && (
