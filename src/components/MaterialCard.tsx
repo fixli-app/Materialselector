@@ -1,6 +1,8 @@
 import { getPropertyDisplayValue, getPropertyInfo, type Material, type ScorePropertyKey, propertyLabels } from "@/data/materials";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
+import { Portal as TooltipPortal } from "@radix-ui/react-tooltip";
 import { Leaf, Plus, Check, ExternalLink, ChevronDown, ChevronUp } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { SinteringAtmosphere } from "@/data/sinteredIron";
@@ -176,13 +178,21 @@ const MaterialCard = ({ material, score, matchRank, onCompare, isInCompare, isRe
         {/* Relevant property bars */}
         <div className="mb-4 space-y-2">
           {displayProperties.map(({ key, display }) => {
+            const label = key === "saturationInduction" && applicationId !== "solenoids-actuators" && material.specifications?.["Bmax@1200 A/m"]
+              ? "Bmax@1200 A/m"
+              : getPropertyInfo(key, applicationId).label;
             return (
               <div key={key} className="flex items-center gap-2">
-                <span className="w-24 truncate text-[11px] text-muted-foreground">
-                  {key === "saturationInduction" && applicationId !== "solenoids-actuators" && material.specifications?.["Bmax@1200 A/m"]
-                    ? "Bmax@1200 A/m"
-                    : getPropertyInfo(key, applicationId).label}
-                </span>
+                <Tooltip>
+                  <TooltipTrigger asChild>
+                    <span tabIndex={0} className="w-24 truncate text-[11px] text-muted-foreground focus-visible:rounded-sm focus-visible:outline focus-visible:outline-2 focus-visible:outline-primary">
+                      {label}
+                    </span>
+                  </TooltipTrigger>
+                  <TooltipPortal>
+                    <TooltipContent className="max-w-[min(20rem,calc(100vw-2rem))] text-xs">{label}</TooltipContent>
+                  </TooltipPortal>
+                </Tooltip>
                 <div className="flex-1">
                   <div className="h-1.5 rounded-full bg-secondary">
                     <div

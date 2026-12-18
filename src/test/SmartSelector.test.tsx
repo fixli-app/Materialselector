@@ -1,8 +1,10 @@
-import { fireEvent, render, screen, within } from "@testing-library/react";
+import { fireEvent, render as testingLibraryRender, screen, within } from "@testing-library/react";
+import type { ReactElement } from "react";
 import { MemoryRouter } from "react-router-dom";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import SmartSelector from "@/components/SmartSelector";
 import MaterialCard from "@/components/MaterialCard";
+import { TooltipProvider } from "@/components/ui/tooltip";
 import Compare from "@/pages/Compare";
 import { getPropertyDisplayValue, getScoreProperty, materials, selectSinteredIronVariant } from "@/data/materials";
 import { loadComparedMaterials, saveComparedMaterials } from "@/lib/materialStorage";
@@ -12,6 +14,8 @@ vi.mock("@/components/RadarChart", () => ({
     <div data-testid="radar-labels" data-lengths={datasets.map((dataset) => dataset.data.length).join(",")} data-datasets={JSON.stringify(datasets)} data-single-legend={showSingleDatasetLegend}>{labels.join("|")}</div>
   ),
 }));
+
+const render = (ui: ReactElement) => testingLibraryRender(ui, { wrapper: TooltipProvider });
 
 const renderSelector = (path = "/selector?step=application") => render(
   <MemoryRouter initialEntries={[path]}>
@@ -228,6 +232,16 @@ describe("application-specific frequency losses", () => {
     expect(material).toBeDefined();
     render(<MaterialCard material={material!} onCompare={() => {}} isInCompare={false} />);
     expect(screen.getByText("MPIF designation: Fulfills FY-8000-15Y, with significantly lower Hc")).toBeTruthy();
+  });
+
+  it.each(["hover", "keyboard focus"])("reveals the full property label on %s", async (interaction) => {
+    const material = materials.find((item) => getPropertyDisplayValue(item, "coreLossLow50"))!;
+    render(<MaterialCard material={material} relevantProperties={["coreLossLow50"]} onCompare={() => {}} isInCompare={false} />);
+    const label = screen.getByText("Low-frequency loss @0.5T/50Hz");
+
+    if (interaction === "hover") fireEvent.pointerMove(label, { pointerType: "mouse" });
+    else fireEvent.focus(label);
+    expect((await screen.findByRole("tooltip")).textContent).toBe("Low-frequency loss @0.5T/50Hz");
   });
 
   it("shows the complex 7P variant without the Tall parts label", () => {
