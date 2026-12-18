@@ -75,10 +75,10 @@ describe("application-specific frequency losses", () => {
 
     const simpleGuide = screen.getByRole("region", { name: "Simple geometry guidance" });
     expect(simpleGuide.textContent).toContain("without thin walls");
-    expect(simpleGuide.textContent).toContain("0.3%");
-    expect(simpleGuide.textContent).toContain("Above 10 mm");
+    expect(simpleGuide.textContent).toContain("0.3% lubricant in the powder mix");
+    expect(simpleGuide.textContent).toContain("If the component height is above 10 mm, additional lubricant may be needed.");
     expect(simpleGuide.textContent).not.toContain("40 mm");
-    expect(within(simpleGuide).getByRole("link", { name: "Read the FAQ (PDF)" }).getAttribute("href")).toBe(
+    expect(within(simpleGuide).getByRole("link", { name: "Read more in the FAQ (PDF)" }).getAttribute("href")).toBe(
       "https://www.hoganas.com/api/Brochure/?pdf=/globalassets/downloads/libary/somaloy_7p-faq_3796hog.pdf&mode=brochure&title=FAQ#page=5",
     );
     expect(simple.getAttribute("aria-pressed")).toBe("false");
@@ -87,12 +87,12 @@ describe("application-specific frequency losses", () => {
 
     fireEvent.click(screen.getByRole("button", { name: "Information about complex geometry" }));
     const complexGuide = screen.getByRole("region", { name: "Complex geometry guidance" });
-    expect(complexGuide.textContent).toContain("40 mm");
-    expect(complexGuide.textContent).toContain("thin walls or complex features");
-    expect(complexGuide.textContent).toContain("0.3–0.5%");
+    expect(complexGuide.textContent).toContain("Parts over 40 mm or with thin walls or complex features");
+    expect(complexGuide.textContent).toContain("0.3–0.5% lubricant in the powder mix");
+    expect(complexGuide.textContent).toContain("For components above 40 mm, draft angles may be needed.");
     expect(complexGuide.textContent).toContain("2 mm");
     expect(complexGuide.textContent).toContain("5:1");
-    expect(within(complexGuide).getByRole("link", { name: "Read the FAQ (PDF)" }).getAttribute("href")).toContain("#page=5");
+    expect(within(complexGuide).getByRole("link", { name: "Read more in the FAQ (PDF)" }).getAttribute("href")).toContain("#page=5");
     expect(complex.getAttribute("aria-pressed")).toBe("false");
     fireEvent.click(complex);
     expect(complex.getAttribute("aria-pressed")).toBe("true");

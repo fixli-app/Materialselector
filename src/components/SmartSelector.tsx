@@ -159,18 +159,18 @@ const GeometryOption = ({ value, label, image, selected, onSelect }: {
           id={guidanceId}
           role="region"
           aria-label={`${label} guidance`}
-          className="pointer-events-none absolute inset-[2px] z-[1] flex flex-col overflow-hidden rounded-[14px] bg-gradient-to-b from-white to-slate-50 p-2 pt-10 text-left sm:p-5 [@media(hover:hover)_and_(pointer:fine)]:pt-5"
+          className="pointer-events-none absolute inset-[2px] z-[1] flex flex-col overflow-hidden rounded-[14px] bg-gradient-to-b from-white to-slate-50 p-2 pb-1 pt-10 text-left sm:p-5 sm:pb-3 lg:pb-5 [@media(hover:hover)_and_(pointer:fine)]:pt-5"
         >
           <p className="hidden text-sm font-bold text-foreground sm:block sm:pl-9 [@media(hover:hover)_and_(pointer:fine)]:pl-0">{label}</p>
-          <p className="text-[10px] leading-tight text-muted-foreground sm:mt-2 sm:text-xs sm:leading-relaxed">
+          <p className="text-[10px] leading-[1.1] text-muted-foreground sm:mt-2 sm:text-[11px] sm:leading-relaxed lg:text-xs">
             {value === "simple" ? (
-              <>Low parts without thin walls, typically using 0.3% lubricant.<span className="hidden sm:inline"> Above 10 mm, additional lubricant may be needed; check its effect on density.</span></>
+              <>Low parts without thin walls typically use 0.3% lubricant in the powder mix.<span className="hidden sm:inline"> If the component height is above 10 mm, additional lubricant may be needed.</span></>
             ) : (
-              <>Over 40 mm, thin walls or complex features; 0.3–0.5% lubricant.<span className="hidden sm:inline"> Above 40 mm, draft angles can help with ejection. Thin walls should be at least 2 mm thick, with a height-to-thickness ratio no greater than 5:1.</span></>
+              <>Parts over 40 mm or with thin walls or complex features use 0.3–0.5% lubricant in the powder mix.<span className="hidden sm:inline"> For components above 40 mm, draft angles may be needed. Thin walls should be at least 2 mm thick, with a height-to-thickness ratio no greater than 5:1.</span></>
             )}
           </p>
           <a href={geometryFaqUrl} target="_blank" rel="noopener noreferrer" className="pointer-events-auto mt-auto pt-1 text-[9px] font-semibold text-primary hover:underline sm:pt-2 sm:text-xs">
-            Read the FAQ (PDF)
+            Read more in the FAQ (PDF)
           </a>
         </div>
       )}
