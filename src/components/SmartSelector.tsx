@@ -39,6 +39,14 @@ import roboticsCompactMotorsImage from "@/assets/application-robotics-compact-mo
 import dronesImage from "@/assets/application-drones.png";
 import passiveComponentsImage from "@/assets/application-passive-components.png";
 import solenoidsActuatorsImage from "@/assets/application-solenoids-actuators.png";
+import tractionMotorsWebp from "@/assets/application-traction-motors.webp";
+import lightMobilityMotorsWebp from "@/assets/application-light-mobility-motors.webp";
+import electricPumpsWebp from "@/assets/application-electric-pumps.webp";
+import compressorsFansBlowersWebp from "@/assets/application-compressors-fans-blowers.webp";
+import roboticsCompactMotorsWebp from "@/assets/application-robotics-compact-motors.webp";
+import dronesWebp from "@/assets/application-drones.webp";
+import passiveComponentsWebp from "@/assets/application-passive-components.webp";
+import solenoidsActuatorsWebp from "@/assets/application-solenoids-actuators.webp";
 
 type PropertyKey = ScorePropertyKey;
 
@@ -183,15 +191,15 @@ type Step = "application" | "properties" | "results";
 // Persist the wizard state so navigating to Compare and back (or using the
 // browser Back button) never forces the user to start over.
 const STORAGE_KEY = SELECTOR_STORAGE_KEY;
-const applicationImages: Record<string, string> = {
-  "afm-traction": tractionMotorsImage,
-  "light-mobility": lightMobilityMotorsImage,
-  "electric-pumps": electricPumpsImage,
-  "compressors-fans-blowers": compressorsFansBlowersImage,
-  "robotics-compact": roboticsCompactMotorsImage,
-  drones: dronesImage,
-  transformers: passiveComponentsImage,
-  "solenoids-actuators": solenoidsActuatorsImage,
+const applicationImages: Record<string, { webp: string; png: string }> = {
+  "afm-traction": { webp: tractionMotorsWebp, png: tractionMotorsImage },
+  "light-mobility": { webp: lightMobilityMotorsWebp, png: lightMobilityMotorsImage },
+  "electric-pumps": { webp: electricPumpsWebp, png: electricPumpsImage },
+  "compressors-fans-blowers": { webp: compressorsFansBlowersWebp, png: compressorsFansBlowersImage },
+  "robotics-compact": { webp: roboticsCompactMotorsWebp, png: roboticsCompactMotorsImage },
+  drones: { webp: dronesWebp, png: dronesImage },
+  transformers: { webp: passiveComponentsWebp, png: passiveComponentsImage },
+  "solenoids-actuators": { webp: solenoidsActuatorsWebp, png: solenoidsActuatorsImage },
 };
 
 interface PersistedSelectorState {
@@ -742,7 +750,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
             )}
 
             <StaggerContainer className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-              {motorDesignerApplications.map((app) => {
+              {motorDesignerApplications.map((app, index) => {
                 const isSelected = selectedApplication?.id === app.id;
                 const cardLabels = app.id === "solenoids-actuators"
                   ? ["ASC100.29 + P", "ASC100.29", "Somaloy 500 1P"]
@@ -759,12 +767,17 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
                       }`}
                     >
                       <div className="pointer-events-none absolute bottom-3 right-3 top-[41%] z-0 w-[60%] overflow-hidden">
-                        <img
-                          src={applicationImages[app.id]}
-                          alt=""
-                          aria-hidden="true"
-                          className="h-full w-full object-contain object-center opacity-[0.3] mix-blend-multiply"
-                        />
+                        <picture className="block h-full w-full">
+                          <source srcSet={applicationImages[app.id].webp} type="image/webp" />
+                          <img
+                            src={applicationImages[app.id].png}
+                            alt=""
+                            aria-hidden="true"
+                            loading={index < 3 ? "eager" : "lazy"}
+                            decoding="async"
+                            className="h-full w-full object-contain object-center opacity-[0.3] mix-blend-multiply"
+                          />
+                        </picture>
                       </div>
                       <h3 className="relative z-10 mb-1.5 text-base font-bold text-foreground">{app.name}</h3>
                       <p className="relative z-10 mb-3 text-xs leading-relaxed text-muted-foreground">{app.description}</p>

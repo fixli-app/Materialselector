@@ -55,6 +55,19 @@ describe("application-specific frequency losses", () => {
     expect(within(card).queryByText("ASC100.29 + 0.8% P")).toBeNull();
   });
 
+  it("uses optimized application images with PNG fallbacks", () => {
+    renderSelector();
+    const cards = screen.getAllByRole("button", { pressed: false }).filter((button) => button.querySelector("picture"));
+    expect(cards).toHaveLength(8);
+    cards.forEach((card, index) => {
+      const picture = card.querySelector("picture")!;
+      expect(picture.querySelector('source[type="image/webp"]')?.getAttribute("srcset")).toMatch(/\.webp$/);
+      const image = picture.querySelector("img")!;
+      expect(image.getAttribute("src")).toMatch(/\.png$/);
+      expect(image.getAttribute("loading")).toBe(index < 3 ? "eager" : "lazy");
+    });
+  });
+
   it("reserves space below requirements when the compare bar is visible", () => {
     const compared = materials.filter((material) => ["somaloy-700-7p-75", "somaloy-130i-5p"].includes(material.id));
     render(
