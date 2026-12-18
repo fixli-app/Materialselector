@@ -1158,7 +1158,7 @@ const SmartSelector = ({ onCompare, compareList }: SmartSelectorProps) => {
                   >
                     <p className="text-xs font-semibold text-primary">Activate all magnetic properties</p>
                     <p className="mt-0.5 text-[10px] text-muted-foreground">
-                      Enable permeability, core losses and Bsat at once
+                      Enable all magnetic property filters at once
                     </p>
                   </button>
                 )}
